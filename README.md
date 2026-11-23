@@ -151,7 +151,6 @@ source .venv/bin/activate
 pip install -U pip
 pip install -e .
 cp .env.example .env
-cp config.yaml config.local.yaml
 ```
 
 Instalar extras según el backend deseado:
@@ -168,12 +167,19 @@ pip install -e ".[all]"               # todos los backends
 
 ```bash
 ollama pull qwen2.5:7b
-readme-rebuilder project /ruta/al/proyecto --verbose
+# config.yaml trae llm.backend=llamacpp y URLs de ejemplo (192.168.1.81).
+# Para usar Ollama ajusta el bloque llm de config.yaml:
+#   backend: "ollama"
+#   base_url: "http://localhost:11434"
+# o exporta LLM_BACKEND=ollama OLLAMA_BASE_URL=http://localhost:11434
+readme-rebuilder project /ruta/al/proyecto --config config.yaml --verbose
 ```
 
 ### llama.cpp server
 
 ```bash
+# Ajusta llm.backend=llamacpp y llm.llamacpp_base_url a tu servidor
+# (config.yaml usa 192.168.1.81:8080 como ejemplo).
 llama-server -m /ruta/modelo.gguf --host 0.0.0.0 --port 8080
 readme-rebuilder project /ruta/al/proyecto --config config.yaml --verbose
 ```
@@ -273,7 +279,11 @@ pytest -q
 ruff check .
 ```
 
-Suite de tests que cubre discovery, heurísticas, ignore rules, diff, tree, writer y adapters LLM (incluido preflight). No hay workflow de CI en el repositorio.
+Suite de tests que cubre discovery, heurísticas, ignore rules, diff, tree, writer y adapters LLM (incluido preflight).
+
+CI — GitHub Actions (`.github/workflows/ci.yml`) sobre Python 3.12, en push a `main`/`dev` y PR:
+
+- **lint-test** — instala `-e ".[dev]"`, ejecuta `ruff check src tests` y `pytest -q`.
 
 ## Roadmap
 
